@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <h2 class="text-center mb-4">Professional Resume Screener</h2>
+        <p class="text-center text-muted mb-4">
+            Upload your resume and paste the job description below. The AI will
+            compare the two and highlight matching/missing keywords.
+        </p>
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-5">
+                <form action="/" method="POST" enctype="multipart/form-data" onsubmit="showLoading()">
+                    <div class="mb-3">
+                        <label for="resume" class="form-label fw-bold text-secondary">1. Upload Resume (PDF)</label>
+                        <input class="form-control" type="file" id="resume" name="resume" accept=".pdf" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="job_description" class="form-label fw-bold text-secondary">2. Paste Job
+                            Description</label>
+                        <textarea class="form-control" id="job_description" name="job_description" rows="5"
+                            placeholder="Paste the job requirements here..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Scan Resume</button>
+                </form>
+            </div>
+        </div>
+
+        {% if results %}
+        <div class="card shadow-sm border-0 p-4 mb-5" id="resultsSection">
+            <h4 class="text-center mb-3">AI Analysis Report</h4>
+
+            <div class="text-center mb-4">
+                <div
+                    class="display-3 fw-bold {% if results.match_percentage > 70 %}text-success{% elif results.match_percentage > 40 %}text-warning{% else %}text-danger{% endif %}">
+                    {{ results.match_percentage }}%
+                </div>
+                <p class="text-muted fw-bold">Overall Match Score</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100 border-success">
+                        <div class="card-header bg-success text-white fw-bold">Aligned Keywords</div>
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for keyword in results.matched_keywords %}
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success">{{
+                                    keyword }}</span>
+                                {% else %}
+                                <span class="text-muted small">No significant matches found.</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card h-100 border-danger">
+                        <div class="card-header bg-danger text-white fw-bold">Missing Keywords (Action Required)</div>
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for keyword in results.missing_keywords %}
+                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger">{{ keyword
+                                    }}</span>
+                                {% else %}
+                                <span class="text-muted small">You hit all the key terms!</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}
